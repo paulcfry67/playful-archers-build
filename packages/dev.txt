@@ -43,6 +43,7 @@ sqlite-tcl
 hugo
 
 ## Inspection & network diagnostics
+okteta                  # Hex editor (KDE); replaces imhex, which compiles from source
 nmap
 tcpdump
 bind
