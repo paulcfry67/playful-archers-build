@@ -4,8 +4,6 @@
 github-cli              # GitHub CLI (gh): repo create, auth, PRs
 subversion
 meson
-gcc13
-gcc13-fortran
 
 ## Java (Progress OpenEdge: 12.2 needs JDK 11, 12.8 LTS needs JDK 17)
 # Switch the default with: archlinux-java set <name>
@@ -45,7 +43,6 @@ sqlite-tcl
 hugo
 
 ## Inspection & network diagnostics
-imhex
 nmap
 tcpdump
 bind

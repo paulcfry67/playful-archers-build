@@ -23,7 +23,7 @@ My favorite apps for [Omarchy](https://omarchy.org), without the ones Omarchy al
 | `--epson` | `hw-epson.txt`: Epson inkjet driver |
 | `--dry-run` | Prints the commands without running them |
 
-`apps.txt` and `dev.txt` are always installed. It starts with `omarchy update -y`, because Omarchy blocks a direct `pacman -Syu`.
+`apps.txt` and `dev.txt` are always installed. It starts with `omarchy update -y`, because Omarchy blocks a direct `pacman -Syu`. Run from Plasma, that update pauses for about a minute at "Restarting shell"; let it continue.
 
 ## What configure.sh does
 
@@ -44,4 +44,5 @@ Checked against a new Omarchy 4.6.3 machine on 2026-12-30.
 
 - **Lists:** `pacman-contrib`, `plocate`, `zram-generator`, `man-db`, `unzip`, `btop`, `xdg-utils`, `pipewire`, `pipewire-alsa`, `pipewire-jack`, `pipewire-pulse`, `wireplumber`, `gst-plugin-pipewire`, `libpulse`, `networkmanager`, `nss-mdns`, `bluez`, `bluez-utils`, `cups`, `cups-filters`, `ghostscript`, `system-config-printer`, `gnome-keyring`, `libreoffice-fresh`, `qpdf`, `base-devel`, `git`, `cmake`, `python`, `uv`, `nodejs`, `neovim`, `jq`, `socat`, `inetutils`, `docker`, `docker-compose`
 - **AMD:** `vulkan-radeon` and `sof-firmware` are already there. `xf86-video-amdgpu` and `xf86-video-ati` are only for X11 sessions.
+- **Too slow to build:** `gcc13`, `gcc13-fortran` and `imhex` compile from source in the AUR, which can take hours. Add one when needed, for example `yay -S imhex`.
 - **Not needed here:** `desktop-plasma.txt` (omarchy-plasma does this) and `hw-nvidia-driver.txt` (Omarchy does this).

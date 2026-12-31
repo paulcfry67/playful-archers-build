@@ -70,4 +70,8 @@ if (( ${#aur[@]} )); then
   run yay -S --needed --noconfirm "${aur[@]}"
 fi
 
-echo "==> Done. Next: run ./configure.sh to enable services and apply settings."
+if (( DRY )); then
+  echo "==> Dry run only: nothing was installed. Run ./install.sh without --dry-run to install."
+else
+  echo "==> Done. Next: run ./configure.sh to enable services and apply settings."
+fi
