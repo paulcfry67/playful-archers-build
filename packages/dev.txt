@@ -53,7 +53,7 @@ hugo
 
 ## Inspection & network diagnostics
 jq
-imhex
+okteta                  # Hex editor (KDE)
 socat
 nmap
 tcpdump
