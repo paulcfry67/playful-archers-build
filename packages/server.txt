@@ -2,8 +2,6 @@
 # Only installed with: ./install.sh --server
 
 ## Containers & CI
-docker
-docker-compose
 jenkins
 
 ## Virtual machines

@@ -1,11 +1,8 @@
 # Development tools. Always installed.
 
 ## Build tools & version control
-base-devel              # also in Omarchy
-git                     # also in Omarchy
 github-cli              # GitHub CLI (gh): repo create, auth, PRs
 subversion
-cmake                   # also in Omarchy
 meson
 gcc13
 gcc13-fortran
@@ -17,20 +14,16 @@ jdk17-openjdk
 ant
 
 ## Python
-python
 python-pip
-uv
 bpython
 python-sqlitedict
 jupyter-notebook
 
 ## Node.js & Rust
-nodejs
 npm
 rust
 
 ## Editors & IDEs
-neovim
 geany
 kdevelop
 kdevelop-python
@@ -52,10 +45,7 @@ sqlite-tcl
 hugo
 
 ## Inspection & network diagnostics
-jq
 imhex
-socat
 nmap
 tcpdump
 bind
-inetutils

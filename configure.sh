@@ -1,25 +1,24 @@
 #!/usr/bin/env bash
-# playful-archers-build — configure the apps installed by install.sh.
+# playful-archers-build — configure the apps installed by install.sh (omarchy branch).
 #
 # Usage: ./configure.sh [options]
-#   --update-time HH:MM   Time of the nightly system update (default 02:00)
-#   --full-update         Nightly job installs updates too (default: download only)
-#   --no-auto-update      Don't set up the nightly update
+#   --update-time HH:MM   Time of the nightly update download (default 02:00)
+#   --no-auto-update      Don't set up the nightly download
 #   --dry-run             Show what would be done without changing anything
 #
 # Safe to run more than once: every step checks before it changes anything.
 set -euo pipefail
 
-UPDATE_TIME="02:00"; UPDATE_MODE="download"; AUTO_UPDATE=1; DRY=0
+UPDATE_TIME="02:00"; AUTO_UPDATE=1; DRY=0
 
 while (( $# )); do
   case "$1" in
     --update-time)    [[ $# -ge 2 && $2 =~ ^[0-2][0-9]:[0-5][0-9]$ ]] || { echo "--update-time needs HH:MM" >&2; exit 1; }
                       UPDATE_TIME="$2"; shift ;;
-    --full-update)    UPDATE_MODE="full" ;;
+    --full-update)    echo "--full-update isn't available on Omarchy: 'omarchy update' has to be run by you." >&2; exit 1 ;;
     --no-auto-update) AUTO_UPDATE=0 ;;
     --dry-run)        DRY=1 ;;
-    -h|--help)        sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)        sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $1 (try --help)" >&2; exit 1 ;;
   esac
   shift
@@ -74,7 +73,6 @@ SERVICES=(
   atd.service              # one-off `at` jobs
   fstrim.timer             # weekly SSD trim
   paccache.timer           # weekly package-cache cleanup (keeps 3 versions)
-  docker.service           # --server
   libvirtd.service         # --server
   xrdp.service             # --server
 )
@@ -100,7 +98,8 @@ fi
 
 # ---------- 3. groups ----------
 step "Groups"
-for g in docker libvirt; do
+# Docker is left alone: Omarchy has its own opt-in, omarchy-setup-security-sudoless-docker
+for g in libvirt; do
   getent group "$g" >/dev/null || continue
   if id -nG "$USER" | tr ' ' '\n' | grep -qx "$g"; then
     ok "$USER already in $g"
@@ -111,54 +110,33 @@ for g in docker libvirt; do
 done
 
 # ---------- 4. nightly update ----------
-step "Nightly system update"
+step "Nightly update download"
 if (( ! AUTO_UPDATE )); then
   echo "  Skipped (--no-auto-update)"
 else
   write_root_file /usr/local/sbin/playful-auto-update 0755 <<'EOF'
 #!/usr/bin/env bash
-# Nightly update, run by playful-auto-update.timer. Installed by playful-archers-build.
+# Nightly update download, run by playful-auto-update.timer. Installed by playful-archers-build.
 # Log: journalctl -u playful-auto-update
-set -uo pipefail
-mode="${1:-full}"
-
-if [[ $mode == download ]]; then
-  echo "Downloading updates only"
-  exec pacman -Syuw --noconfirm
-fi
-
-# Snapshot first when snapper is set up (Omarchy sets it up for /).
-if command -v snapper >/dev/null && snapper list-configs 2>/dev/null | grep -qE '^root[[:space:]]'; then
-  snapper -c root create -c number -d "before nightly update" \
-    && echo "Snapshot created" || echo "Snapshot failed; continuing without one"
-fi
-
-pacman -Syu --noconfirm
-status=$?
-if (( status == 0 )); then
-  echo "Update finished"
-else
-  echo "Update FAILED (exit $status); run 'sudo pacman -Syu' by hand to see why"
-fi
-exit "$status"
+exec pacman -Syuw --noconfirm
 EOF
 
   write_root_file /etc/systemd/system/playful-auto-update.service 0644 <<EOF
 [Unit]
-Description=Nightly system update (playful-archers-build)
+Description=Nightly update download (playful-archers-build)
 Wants=network-online.target
 After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/sbin/playful-auto-update $UPDATE_MODE
+ExecStart=/usr/local/sbin/playful-auto-update
 Nice=10
 IOSchedulingClass=idle
 EOF
 
   write_root_file /etc/systemd/system/playful-auto-update.timer 0644 <<EOF
 [Unit]
-Description=Run the nightly system update at $UPDATE_TIME
+Description=Download updates nightly at $UPDATE_TIME
 
 [Timer]
 OnCalendar=*-*-* $UPDATE_TIME:00
@@ -171,17 +149,12 @@ EOF
 
   run sudo systemctl daemon-reload
   run sudo systemctl enable --now playful-auto-update.timer
-  if [[ $UPDATE_MODE == full ]]; then
-    ok "Nightly update scheduled for $UPDATE_TIME: downloads and installs"
-  else
-    ok "Nightly update scheduled for $UPDATE_TIME: downloads only; install with 'sudo pacman -Syu'"
-    echo "    Re-run with --full-update to have it install updates too."
-  fi
+  ok "Updates download nightly at $UPDATE_TIME; install them with: omarchy update"
 fi
 
 step "Done"
 cat <<EOF
   Check the nightly update:  systemctl list-timers playful-auto-update.timer
   Read its last run:         journalctl -u playful-auto-update -n 50
-  AUR packages aren't included in the nightly run; update them with: yay -Sua
+  Install updates (AUR included): omarchy update
 EOF
