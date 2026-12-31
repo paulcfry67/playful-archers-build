@@ -61,6 +61,26 @@ else
   echo "  ! vim not installed; run install.sh first"
 fi
 
+# ---------- bash settings ----------
+step "Bash settings"
+BASHRC="$HOME/.bashrc"
+if [[ -f "$BASHRC" ]] && grep -qF '# >>> playful-archers-build >>>' "$BASHRC"; then
+  ok "$BASHRC already has them"
+elif (( DRY )); then
+  echo "  + append vi mode and the [user@host dir]\$ prompt to $BASHRC"
+else
+  cat >> "$BASHRC" <<'EOF'
+
+# >>> playful-archers-build >>>
+set -o vi
+# Prompt: [user@host dir]$   Set before each prompt, so it wins over Omarchy's own.
+__playful_prompt() { PS1='[\u@\h \W]\$ '; }
+PROMPT_COMMAND+=(__playful_prompt)
+# <<< playful-archers-build <<<
+EOF
+  ok "Added vi mode and the [user@host dir]\$ prompt to $BASHRC (applies to new terminals)"
+fi
+
 # ---------- 2. services ----------
 step "Services"
 # Only units that exist are touched, so --server packages are covered when installed.

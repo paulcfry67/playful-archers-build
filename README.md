@@ -30,6 +30,7 @@ My favorite apps for [Omarchy](https://omarchy.org), without the ones Omarchy al
 | Step | Change |
 |---|---|
 | vi → vim | Symlinks `/usr/local/bin/vi` to vim |
+| Bash | Adds `set -o vi` and a `[user@host dir]$` prompt to the end of `~/.bashrc`, once. To undo it, delete the block marked `playful-archers-build` |
 | Services | Enables Bluetooth, CUPS, Tailscale, cron, `at`, SSD trim, package-cache cleanup, Syncthing, and libvirt and xrdp when `--server` installed them |
 | Groups | Adds you to `libvirt` when it exists |
 | Nightly download | Downloads updates at 02:00, so `omarchy update` has less to fetch. It never installs them |
